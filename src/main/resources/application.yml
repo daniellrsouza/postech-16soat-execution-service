@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: execution-service
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+      # Local: LocalStack (docker compose). Na AWS fica vazio e o SDK usa o endpoint padrão.
+      endpoint: ${AWS_ENDPOINT_URL:}
+      sqs:
+        enabled: ${SAGA_SQS_ENABLED:true}
+      sns:
+        enabled: ${SAGA_SNS_ENABLED:true}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  jwt:
+    # Mesmo segredo do os-service e da Lambda (Secret do Kubernetes na AWS).
+    secret: ${JWT_SECRET:uma-chave-local-de-desenvolvimento-com-32-caracteres}
+  saga:
+    mensageria: ${SAGA_MENSAGERIA:aws}
+    fila-comandos: ${SAGA_FILA_EXECUTION_COMMANDS:execution-commands}
+    topico-eventos: ${SAGA_TOPICO_EXECUTION_EVENTS:execution-events}
+  dynamodb:
+    tabela-ordens: ${DYNAMODB_TABELA_ORDENS:execution-ordens}
+    tabela-catalogo: ${DYNAMODB_TABELA_CATALOGO:execution-catalogo}
+    tabela-mensagens: ${DYNAMODB_TABELA_MENSAGENS:execution-mensagens}
+    criar-tabelas: ${DYNAMODB_CRIAR_TABELAS:false}
